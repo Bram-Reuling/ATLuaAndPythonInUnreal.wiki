@@ -134,5 +134,50 @@ On the execution time part, Lua was the fastest in both tests on all stats (min,
 On the performance impact part there is no clear winner but on the execution time part Lua won.
 
 ### Difficulty of embedding
+Embedding both languages in Unreal Engine is a bit of a hassle because you need to setup a special directory structure for including ThirdParty software in Unreal Engine. If you have that folder structure (`Source/ThirdParty/LibraryX`) you only need to add the include files to that directory and create a Build.cs file that handles loading the dll files the library has. For the dll files to be picked up by the engine, you need to manually copy them to the `Binaries` folder in the project root. After that has been setup, you need to include the libraries in the Build.cs file of the project source directory to use the libraries. 
+
+To write a variable to Lua, you first need to create a Lua state that will be used to execute whatever you want Lua to do. After that you make a string that will be the command and you call the `luaL_dostring` macro where you pass in that string you just created. Final code looks like this:
+
+```c++
+lua_State* Lua_State = luaL_newstate();
+
+if (Lua_State == nullptr)
+{
+	UE_LOG(LogTemp, Error, TEXT("Lua_State == nullptr"));
+	return;
+}
+
+luaL_openlibs(Lua_State);
+
+const char* CharacterCommand = "a = 1";
+
+if (luaL_dostring(Lua_State, CharacterCommand) != LUA_OK)
+{
+	UE_LOG(LogTemp, Warning, TEXT("luaL_dostring != LUA_OK"));
+}
+
+lua_close(Lua_State);
+```
+
+To write a variable to Python you first need to initialize the Python interpreter, add the main module to the interpreter so Python knows where to put that variable, create a global and a local dictionary to put the variable in, create a string that sets `a` to be `b` and set `b` by calling the `SetItemString` function and then run the string with the global and local dictionary.
+
+Final code looks like this:
+
+```c++
+Py_Initialize();
+PyObject* MainModule = PyImport_AddModule("__main__");
+PyObject* GlobalDictionary = PyModule_GetDict(MainModule);
+PyObject* LocalDictionary = PyDict_New();
+
+const char* pythonScript = "a = b\n";
+PyDict_SetItemString(LocalDictionary, "b", PyFloat_FromDouble(1));
+PyRun_String(pythonScript, Py_file_input, GlobalDictionary, LocalDictionary);
+Py_Finalize();
+```
+
+**NOTE: I omitted all the error checking to make the examples easier.**
+
+As a conclusion, I found that implementing Lua into C++ was way easier than Python because there are actually good tutorials for implementing Lua into C++. The CPython API that comes with the Python installer had less of good documentation on how to do things but I managed to get everything I wanted working in the end.
+
 ## Conclusion
-Python handles memory allocation better than Lua?
+If you are looking to use Python or Lua for game scripting than according to the results Python would be better for FPS performance but Lua will be better on execution time. From what I could find online, the general time complexity of both the Lua embed and Python embed in C++ is constant or **O(1)**.
