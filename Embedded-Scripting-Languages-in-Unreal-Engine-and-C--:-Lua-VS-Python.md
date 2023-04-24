@@ -20,9 +20,22 @@ Games also leverage the use of embedding languages into them which allows player
 * OneLoneCoder. (2019, March 24). Embedding Lua in C++ #1 [Video]. YouTube. Retrieved April 24, 2023, from https://www.youtube.com/watch?v=4l5HdmPoynw
 
 ## Comparison
-### Writing and Reading operations
+### Writing operations
+<img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/WriteFPS.png" width="600" />
+<img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/WriteTime.png" width="600" />
+
+### Reading operations
+<img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/ReadFPS.png" width="600" />
+<img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/ReadTime.png" width="600" />
+
 ### Function Calls
 #### Add Function
+<img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/AddFPS.png" width="600" />
+<img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/AddTime.png" width="600" />
+
 #### Move Actor Function
+<img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/MoveActorFPS.png" width="600" />
+<img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/MoveActorTime.png" width="600" />
+
 ### Difficulty of embedding
 ## Conclusion
