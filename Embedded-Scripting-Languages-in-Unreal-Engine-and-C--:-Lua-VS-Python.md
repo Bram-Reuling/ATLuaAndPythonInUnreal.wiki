@@ -91,6 +91,33 @@ If we look to the impact from the calls on the FPS of the game we can see that L
 So if you would go for impact on FPS, Python is a clear winner here on both read and write and Lua will be the clear winner of the execution time. 
 
 ### Function Calls
+The first test was writing to a variable and reading from one in Lua and Python in a running scene. The output of all the tests will be in FPS with a max, average and min result per action for impact on performance and in microseconds for code execution time with a max, average and min per action.
+
+The following code was called from C++ during the test:
+
+Python:
+```python
+def add(a, b):
+    return a + b
+
+import pgs # Module created in C++
+
+def Tick():
+    pgs.MoveActor() # C++ function exposed to Python
+```
+
+Lua:
+```lua
+function add(a, b)
+    return a + b
+end
+
+function Tick()
+    MoveActor() -- Function exposed from C++
+end
+```
+For detailed implementations go to the folder `Source/ATProject/TestFrameworkGame/` and check `SpawnableLuaAdd or Move.cpp` and `SpawnablePythonAdd or Move.cpp`.
+
 #### Add Function
 <img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/AddFPS.png" width="600" />
 <img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/AddTime.png" width="600" />
@@ -99,5 +126,13 @@ So if you would go for impact on FPS, Python is a clear winner here on both read
 <img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/MoveActorFPS.png" width="600" />
 <img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/MoveActorTime.png" width="600" />
 
+#### Function conclusion
+As you can see in the above graphs the differences of the FPS measurements are really small between Lua and Python. During the add calls, Python had a better average FPS and during the move actor calls they had the same average on the FPS part. 
+
+On the execution time part, Lua was the fastest in both tests on all stats (min, average and max).
+
+On the performance impact part there is no clear winner but on the execution time part Lua won.
+
 ### Difficulty of embedding
 ## Conclusion
+Python handles memory allocation better than Lua?
