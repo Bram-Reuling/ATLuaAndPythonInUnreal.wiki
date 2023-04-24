@@ -20,13 +20,75 @@ Games also leverage the use of embedding languages into them which allows player
 * OneLoneCoder. (2019, March 24). Embedding Lua in C++ #1 [Video]. YouTube. Retrieved April 24, 2023, from https://www.youtube.com/watch?v=4l5HdmPoynw
 
 ## Comparison
-### Writing operations
+### Basic test setup
+For the testing framework, I created a `SpawnableTestActor` class that every test will inherit from. This class comes with the base functionality for generating the time measurements and FPS measurements so that every class that inherits from this class does not have to call that logic anymore. The test will run in game so we are testing every Tick (Update). Every Tick we check if the amount of actions (action is for example a write to Lua or a function call to Python) that have run in the class and check if we went over the amount of actions that we want to be completed by the class. If it is less than the total that we want we will call another function called `DoTick`. The inheriting functions will implement the functions calls in this function. The `SpawnableTestActor` class will start the timer before calling the `DoTick` function and stop it afterwards. It will then gather the results and put them into an array.
+
+```c++
+// Called every frame
+void ASpawnableTestActor::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	UE_LOG(LogTemp, Warning, TEXT("[%s]RUN: %d"), *TestDescriptor, CurrentAmountOfActions);
+	
+	if (CurrentAmountOfActions < AmountOfActions)
+	{
+		TimerProfiler TimerProfiler;
+		TimerProfiler.Start();
+		DoTick(DeltaTime);
+		TimerProfiler.Stop();
+
+		const float FPS = 1.0f/DeltaTime;
+		FPSResults.Add(FPS);
+		CheckFPS(FPS);
+		CheckTime(TimerProfiler.GetDuration());
+		TimerResults.Add(TimerProfiler.GetDuration());
+		CurrentAmountOfActions++;
+	}
+	else
+	{
+		CalculateAverages();
+		BreakdownTestEnvironment();
+		TestDoneDelegate.Broadcast(AverageTimerResult, AverageFPSResult, HighestFPSMeasured, LowestFPSMeasured, HighestTimeMeasured, LowestTimeMeasured);
+	}
+	
+}
+```
+
+### Writing & Reading operations
+The first test was writing to a variable and reading from one in Lua and Python in a running scene. The output of all the tests will be in FPS with a max, average and min result per action for impact on performance and in microseconds for code execution time with a max, average and min per action.
+
+The following code was run in the `DoTick` function during the test:
+
+```c++
+// Python - Write
+const char* pythonScript = "a = b\n";
+PyDict_SetItemString(LocalDictionary, "b", PyFloat_FromDouble(1)); // PyInt_FromInt was not a thing anymore so I used this.
+PyRun_String(pythonScript, Py_file_input, GlobalDictionary, LocalDictionary);
+
+// Python - Read
+double result = PyFloat_AsDouble(PyDict_GetItemString(LocalDictionary, "a")); // CPython did not have any class supporting integers for some reason so I am using this.
+
+// Lua - Write
+const char* CharacterCommand = "a = 1";
+luaL_dostring(Lua_State, CharacterCommand)
+
+//Lua - Read
+lua_getglobal(Lua_State, "a");
+if (lua_isnumber(Lua_State, -1))
+{
+	float a = (float)lua_tonumber(Lua_State, -1);
+}
+```
+
 <img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/WriteFPS.png" width="600" />
 <img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/WriteTime.png" width="600" />
-
-### Reading operations
 <img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/ReadFPS.png" width="600" />
 <img src="https://raw.githubusercontent.com/Bram-Reuling/ATLuaAndPythonInUnreal/main/Measurements/ReadTime.png" width="600" />
+
+If we look to the impact from the calls on the FPS of the game we can see that Lua on average is 12.5 percent lower than a Python write action. In the read action the FPS of Lua is on average 14 percent lower than the FPS that we have when running Python code. This can be caused by Lua taking in a pointer to the Lua state created in the actor class while Python holds the state itself and does not require you to pass in a state that you created. Meanwhile if we take a look on the execution time per write and read we can see that on average Lua is faster than Python with on average per write action 66 percent and on the read action 6 percent. The reason that I can think of why Lua is much faster in execution time is because the language is more compact than Python.
+
+So if you would go for impact on FPS, Python is a clear winner here on both read and write and Lua will be the clear winner of the execution time. 
 
 ### Function Calls
 #### Add Function
